@@ -66,6 +66,56 @@ cargo xtask bundle
 
 ---
 
+## ⚠️ BDOS Error Troubleshooting
+
+**Read this FIRST if your system won't boot after installing the driver.**
+
+If you encounter a BDOS error (blue screen with "BOOT_DEVICE" error) after installing the driver, it means Windows failed to load the driver during early boot. This is critical because audio drivers load very early in the boot sequence.
+
+### Immediate Recovery
+
+If your system won't boot after installing the driver:
+
+1. **WinRE Recovery (Recommended):**
+   - Power off, then hold `Shift` + press power button to turn on
+   - Keep holding Shift until you see "Choose an option"
+   - Go to **Troubleshoot → Advanced options → Command Prompt**
+   - Run: `pnputil /delete-driver vad_rs.inf /uninstall`
+
+2. **If pnputil fails in WinRE:**
+   - Boot to recovery terminal and run: `bcdedit /set testsigning off`
+
+3. **Safe Mode (alternative):**
+   - Boot to WinRE → Troubleshoot → Advanced → Startup Settings → Restart
+   - Select "Disable driver signature enforcement" or Safe Mode
+   - In Windows: `pnputil /delete-driver vad_rs.inf /uninstall`
+
+### Common Causes
+
+1. **Driver Signature Verification Failed:**
+   - Ensure test signing is enabled: `bcdedit /set testsigning on`
+   - Verify cert is in Trusted Root CA and Trusted Publishers stores
+   - Check: `bcdedit /enum all | findstr "testsigning"`
+
+2. **DriverEntry or AddDevice Failed:**
+   - Check Event Viewer → Windows Logs → System for error details
+   - Likely failing on: PcNewPort(), PcRegisterSubdevice(), or PcRegisterPhysicalConnection()
+
+3. **Missing PortCls Dependencies:**
+   - Driver depends on wdmaud.sys (PortCls)
+   - Ensure Windows audio system is functional first
+
+4. **Miniport Initialization Failure:**
+   - Check that WaveRT/Topology miniport returns valid DataRange and Pin config
+
+### Prevention Tips
+
+- **Always test in a virtual machine first** (Hyper-V, VirtualBox)
+- **Keep a backup** of vad_rs.sys and vad_rs.inf before rebuilding
+- **Backup boot entries**: `bcdedit /export backup.bcd`
+
+---
+
 ## 🧪 Installation & Testing
 
 To install and test the driver on your development machine:
@@ -88,12 +138,7 @@ To install and test the driver on your development machine:
 4. **Verify in Device Manager:**
    Open Windows Device Manager. Under **Sound, video and game controllers**, you should see the newly installed **Rust Virtual Audio Device**.
 
-### ⚠️ Troubleshooting
-
-**BDOS (Boot Device Operating System) Error:**
-If you encounter a BDOS error (blue screen with "BOOT_DEVICE" error) after installing the driver, it means Windows failed to load the driver during early boot. This is critical because audio drivers load very early in the boot sequence.
-
-#### Immediate Recovery
+## 📄 License
 
 If your system won't boot after installing the driver:
 
