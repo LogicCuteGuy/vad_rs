@@ -1,0 +1,28 @@
+# --- Rust Build Artifacts ---
+/target/
+**/*.rs.bk
+
+# --- Local Environment and Configuration ---
+.env
+.env.local
+.env.*.local
+*.env
+env.local
+
+# --- WDK / MSVC Local Logs and Artifacts ---
+build_log.txt
+build_output.txt
+*.pdb
+*.obj
+*.ilk
+*.exp
+*.lib
+
+# --- IDEs and Editors ---
+.idea/
+.vscode/
+.vs/
+*.iml
+*.sublime-project
+*.sublime-workspace
+.DS_Store
